@@ -1,0 +1,14 @@
+/.venv/
+__pycache__/
+*.py[cod]
+/.pytest_cache/
+/build/
+/cmake-build-*/
+/dataset/
+/features/
+/firmware/
+*.uf2
+*.elf
+*.map
+*.hex
+*.bin

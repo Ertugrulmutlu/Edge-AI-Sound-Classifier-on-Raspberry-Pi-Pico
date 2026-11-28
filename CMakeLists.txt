@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 3.13)
+
+if(NOT DEFINED PICO_SDK_PATH AND DEFINED ENV{PICO_SDK_PATH})
+    set(PICO_SDK_PATH "$ENV{PICO_SDK_PATH}" CACHE PATH "Raspberry Pi Pico SDK")
+endif()
+if(NOT DEFINED PICO_SDK_PATH OR NOT EXISTS "${PICO_SDK_PATH}/external/pico_sdk_import.cmake")
+    message(FATAL_ERROR "Set PICO_SDK_PATH to an installed Raspberry Pi Pico SDK directory.")
+endif()
+set(PICO_BOARD pico CACHE STRING "Target board")
+if(NOT PICO_BOARD STREQUAL "pico")
+    message(FATAL_ERROR "This firmware targets the original Raspberry Pi Pico (non-W).")
+endif()
+include("${PICO_SDK_PATH}/external/pico_sdk_import.cmake")
+project(edge_sound_classifier C CXX ASM)
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
+pico_sdk_init()
+
+add_executable(edge_sound_classifier cpp_side/main.cpp)
+# The legacy firmware uses strtof; make its standard declaration available.
+# Keep the original demonstration source and model parameters unchanged.
+target_compile_options(edge_sound_classifier PRIVATE -include cstdlib)
+target_link_libraries(edge_sound_classifier PRIVATE pico_stdlib)
+pico_enable_stdio_usb(edge_sound_classifier 1)
+pico_enable_stdio_uart(edge_sound_classifier 0)
+pico_add_extra_outputs(edge_sound_classifier)
